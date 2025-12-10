@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVE Explorer - Analyse ML de Vulnérabilités</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- ========== NAVBAR ========== -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <div class="brand-icon me-2">
+                    <i class="bi bi-shield-shaded"></i>
+                </div>
+                <div>
+                    <span class="brand-name">CVE Explorer</span>
+                    <span class="brand-badge">ML</span>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="cve-analysis">
+                            <i class="bi bi-cpu me-1"></i> Analyse ML
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="threat-overview">
+                            <i class="bi bi-graph-up-arrow me-1"></i> Threat Overview
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- API Status Indicator -->
+                <div class="api-status ms-3" id="api-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">API</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="container-fluid px-4 py-4">
+        
+        <!-- ========== CVE ANALYSIS SECTION (ML) ========== -->
+        <section id="cve-analysis" class="section-content">
+            <!-- Input Section -->
+            <div class="hero-card mb-4">
+                <div class="hero-card-inner">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h2 class="hero-title">
+                                <i class="bi bi-braces-asterisk text-accent me-2"></i>
+                                Analyse ML de Vulnérabilités
+                            </h2>
+                            <p class="hero-subtitle">
+                                Clustering KMeans • Détection d'anomalies • ThreatScore personnalisé
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <div class="tech-badges">
+                                <span class="tech-badge">FastAPI</span>
+                                <span class="tech-badge">scikit-learn</span>
+                                <span class="tech-badge">NLP</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-section mt-4">
+                        <div class="row g-3">
+                            <div class="col-lg-9">
+                                <div class="input-wrapper">
+                                    <i class="bi bi-search input-icon"></i>
+                                    <input type="text" 
+                                           id="cve-input" 
+                                           class="form-control custom-input" 
+                                           placeholder="CVE-2021-44228, CVE-2023-4966, CVE-2024-3400..."
+                                           autocomplete="off">
+                                </div>
+                                <small class="text-muted mt-1 d-block">Entrez un ou plusieurs CVE IDs séparés par des virgules</small>
+                            </div>
+                            <div class="col-lg-3">
+                                <button id="analyze-btn" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-lightning-charge-fill me-2"></i>Analyser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="cve-loading" class="loading-container d-none">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="loading-text">Analyse ML en cours...</p>
+            </div>
+
+            <!-- Error -->
+            <div id="cve-error" class="error-card d-none">
+                <i class="bi bi-exclamation-octagon"></i>
+                <span id="cve-error-text"></span>
+            </div>
+
+            <!-- ML Summary Cards (Nouveauté!) -->
+            <div id="ml-summary" class="row g-3 mb-4 d-none">
+                <div class="col-6 col-md-3">
+                    <div class="summary-card gradient-danger">
+                        <div class="summary-icon"><i class="bi bi-bullseye"></i></div>
+                        <div class="summary-value" id="summary-threat-avg">0%</div>
+                        <div class="summary-label">ThreatScore Moyen</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-card gradient-warning">
+                        <div class="summary-icon"><i class="bi bi-diagram-3"></i></div>
+                        <div class="summary-value" id="summary-clusters">0</div>
+                        <div class="summary-label">Clusters Détectés</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-card gradient-info">
+                        <div class="summary-icon"><i class="bi bi-exclamation-diamond"></i></div>
+                        <div class="summary-value" id="summary-anomalies">0</div>
+                        <div class="summary-label">Anomalies</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-card gradient-success">
+                        <div class="summary-icon"><i class="bi bi-fire"></i></div>
+                        <div class="summary-value" id="summary-kev">0</div>
+                        <div class="summary-label">Dans KEV</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="cve-results" class="row g-4">
+                <!-- CVE cards here -->
+            </div>
+
+            <!-- ML Charts -->
+            <div id="cve-charts" class="row g-4 mt-2 d-none">
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="bi bi-bar-chart-fill text-danger"></i>
+                            <span>Comparaison Scores</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="cvss-epss-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="bi bi-pie-chart-fill text-info"></i>
+                            <span>Distribution Risk Level</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="risk-level-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="bi bi-radar text-warning"></i>
+                            <span>Radar CVSS</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="cvss-radar-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== THREAT OVERVIEW SECTION ========== -->
+        <section id="threat-overview" class="section-content d-none">
+            <!-- Input Section -->
+            <div class="hero-card mb-4">
+                <div class="hero-card-inner">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h2 class="hero-title">
+                                <i class="bi bi-globe2 text-success me-2"></i>
+                                Threat Overview
+                            </h2>
+                            <p class="hero-subtitle">
+                                Analyse par vendor • Tendances • Distribution des CWE
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="input-section mt-4">
+                        <div class="row g-3">
+                            <div class="col-lg-5">
+                                <div class="input-wrapper">
+                                    <i class="bi bi-building input-icon"></i>
+                                    <input type="text" 
+                                           id="keyword-input" 
+                                           class="form-control custom-input" 
+                                           placeholder="apache, microsoft, linux, cisco..."
+                                           autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <select id="period-select" class="form-select custom-select">
+                                    <option value="1m">📅 1 mois</option>
+                                    <option value="3m" selected>📅 3 mois</option>
+                                    <option value="6m">📅 6 mois</option>
+                                    <option value="1y">📅 1 an</option>
+                                    <option value="5y">📅 5 ans</option>
+                                    <option value="all">📅 Tout</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3">
+                                <button id="overview-btn" class="btn btn-success btn-lg w-100">
+                                    <i class="bi bi-graph-up me-2"></i>Générer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="overview-loading" class="loading-container d-none">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="loading-text">Génération de l'aperçu...</p>
+            </div>
+
+            <!-- Error -->
+            <div id="overview-error" class="error-card d-none">
+                <i class="bi bi-exclamation-octagon"></i>
+                <span id="overview-error-text"></span>
+            </div>
+
+            <!-- Stats Cards -->
+            <div id="overview-stats" class="row g-3 mb-4 d-none">
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary"><i class="bi bi-bug-fill"></i></div>
+                        <div class="stat-value" id="stat-total-cves">0</div>
+                        <div class="stat-label">Total CVE</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-danger"><i class="bi bi-speedometer2"></i></div>
+                        <div class="stat-value" id="stat-avg-cvss">0</div>
+                        <div class="stat-label">CVSS Moyen</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning"><i class="bi bi-lightning-fill"></i></div>
+                        <div class="stat-value" id="stat-avg-epss">0%</div>
+                        <div class="stat-label">EPSS Moyen</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-danger"><i class="bi bi-fire"></i></div>
+                        <div class="stat-value" id="stat-exploited">0</div>
+                        <div class="stat-label">Exploités</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info"><i class="bi bi-shield-x"></i></div>
+                        <div class="stat-value" id="stat-top-cwe">-</div>
+                        <div class="stat-label">Top CWE</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-secondary"><i class="bi bi-percent"></i></div>
+                        <div class="stat-value" id="stat-exploited-pct">0%</div>
+                        <div class="stat-label">% Exploités</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div id="overview-charts" class="row g-4 d-none">
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="bi bi-bar-chart-fill text-danger"></i>
+                            <span>Top 10 - CVSS Score</span>
+                        </div>
+                        <div class="chart-body chart-body-lg">
+                            <canvas id="top-cvss-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="bi bi-pie-chart-fill text-info"></i>
+                            <span>Distribution CWE</span>
+                        </div>
+                        <div class="chart-body chart-body-lg">
+                            <canvas id="cwe-pie-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top CVE List -->
+            <div id="top-cve-list" class="mt-4 d-none">
+                <div class="table-card">
+                    <div class="table-header">
+                        <i class="bi bi-list-ol me-2"></i>
+                        Top 10 CVE les plus critiques
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>CVE ID</th>
+                                    <th>CVSS</th>
+                                    <th>Sévérité</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-cve-tbody">
+                                <!-- Rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="footer-brand">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        CVE Explorer v2.0 - FastAPI + ML
+                    </span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="footer-credits">
+                        Data: NVD • CISA KEV • EPSS | ML: scikit-learn
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Custom JS -->
+    <script src="scripts.js"></script>
+</body>
+</html>
