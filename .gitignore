@@ -1,0 +1,81 @@
+# =============================================================================
+# FICHIERS SENSIBLES - NE JAMAIS COMMIT
+# =============================================================================
+
+# Variables d'environnement (clés API, secrets)
+.env
+.env.local
+.env.*.local
+*.env
+
+# =============================================================================
+# PYTHON
+# =============================================================================
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+ENV/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# =============================================================================
+# IDE / EDITEURS
+# =============================================================================
+
+# VSCode / Cursor
+.vscode/
+.cursor/
+*.code-workspace
+
+# PyCharm
+.idea/
+
+# =============================================================================
+# SYSTÈME
+# =============================================================================
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# =============================================================================
+# PROJET SPÉCIFIQUE
+# =============================================================================
+
+# Base de données locale
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Modèles ML générés (gardés car utiles)
+# backend/app/models/*.pkl
+
+# Données brutes
+data/raw/
+*.csv.bak
+*.json.bak
+

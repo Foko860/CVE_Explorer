@@ -1,0 +1,36 @@
+# =============================================================================
+# CVE Explorer Backend - Dépendances
+# =============================================================================
+
+# Framework API
+fastapi
+uvicorn[standard]
+
+# HTTP Client async
+httpx
+
+# Validation
+pydantic
+
+# Data Science (versions sans compilation)
+numpy
+pandas
+scikit-learn
+scipy
+
+# NLP
+nltk
+
+# Utilitaires
+python-dotenv
+python-multipart
+
+# Tests & Quality
+pytest
+pytest-asyncio
+httpx  # Pour TestClient
+
+# Linting (optionnel)
+# black
+# flake8
+
